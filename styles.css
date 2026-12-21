@@ -141,6 +141,177 @@
 }
 
 /* --------------------------------------------------------------------------
+   4. SISTEMA DE CONTADORES CSS Y VARIABLES POR DIFICULTAD (:has())
+   -------------------------------------------------------------------------- */
+@layer gameplay {
+  /* Inicialización de los contadores del juego en el formulario raíz */
+  .game-form {
+    counter-reset: score 0 gifts 0;
+    min-block-size: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  /* Cada regalo marcado suma +1 regalo y sus puntos correspondientes */
+  .gift-input.pts-100:checked {
+    counter-increment: gifts 1 score 100;
+  }
+
+  .gift-input.pts-150:checked {
+    counter-increment: gifts 1 score 150;
+  }
+
+  .gift-input.pts-200:checked {
+    counter-increment: gifts 1 score 200;
+  }
+
+  /* Cada trampa del Grinch resta 100 puntos */
+  .trap-input:checked {
+    counter-increment: score -100;
+  }
+
+  /* Mostrar valores en vivo con contenido generado */
+  .score-counter::after {
+    content: counter(score) " pts";
+  }
+
+  .gifts-counter::after {
+    content: counter(gifts) " / 12";
+  }
+
+  /* Dificultades dinámicas sin JS */
+  .game-form:has(#diff-facil:checked) {
+    --time-limit: 55s;
+    --speed-scale: 1.35;
+  }
+
+  .game-form:has(#diff-normal:checked) {
+    --time-limit: 40s;
+    --speed-scale: 1;
+  }
+
+  .game-form:has(#diff-experto:checked) {
+    --time-limit: 28s;
+    --speed-scale: 0.72;
+  }
+
+  /* Etiqueta de dificultad en el HUD */
+  .game-form:has(#diff-facil:checked) .diff-badge::after {
+    content: "Relajado · 55s";
+  }
+
+  .game-form:has(#diff-normal:checked) .diff-badge::after {
+    content: "Campus · 40s";
+  }
+
+  .game-form:has(#diff-experto:checked) .diff-badge::after {
+    content: "Leyenda DAM · 28s";
+  }
+
+  /* Avatar seleccionado en HUD y diploma */
+  .game-form:has(#avatar-santa:checked) .hud-avatar::after,
+  .game-form:has(#avatar-santa:checked) .victory-avatar::after {
+    content: "🎅";
+  }
+
+  .game-form:has(#avatar-santa:checked) .hud-avatar-name::after {
+    content: "Santa Dev";
+  }
+
+  .game-form:has(#avatar-reno:checked) .hud-avatar::after,
+  .game-form:has(#avatar-reno:checked) .victory-avatar::after {
+    content: "🦌";
+  }
+
+  .game-form:has(#avatar-reno:checked) .hud-avatar-name::after {
+    content: "Reno CSS";
+  }
+
+  .game-form:has(#avatar-elfo:checked) .hud-avatar::after,
+  .game-form:has(#avatar-elfo:checked) .victory-avatar::after {
+    content: "🧝";
+  }
+
+  .game-form:has(#avatar-elfo:checked) .hud-avatar-name::after {
+    content: "Elfo MEDAC";
+  }
+
+  /* Estilos activos de las pastillas del menú */
+  .game-form:has(#diff-facil:checked) .pill-diff-facil,
+  .game-form:has(#diff-normal:checked) .pill-diff-normal,
+  .game-form:has(#diff-experto:checked) .pill-diff-experto,
+  .game-form:has(#avatar-santa:checked) .pill-avatar-santa,
+  .game-form:has(#avatar-reno:checked) .pill-avatar-reno,
+  .game-form:has(#avatar-elfo:checked) .pill-avatar-elfo {
+    border-color: var(--medac-cyan-bright);
+    background: linear-gradient(135deg, rgb(0 180 230 / 0.28), rgb(251 191 36 / 0.16));
+    box-shadow: 0 0 0 2px rgb(56 217 255 / 0.35), 0 10px 24px rgb(0 0 0 / 0.28);
+    transform: translateY(-2px);
+  }
+
+  /* Control de visibilidad de pantallas: Menú vs Partida */
+  .screen-play {
+    display: none;
+  }
+
+  .game-form:has(#screen-play:checked) .screen-menu {
+    display: none;
+  }
+
+  .game-form:has(#screen-play:checked) .screen-play {
+    display: grid;
+  }
+
+  /* Mostrar botones de Pausa y Menú solo durante la partida */
+  .btn-pause-header,
+  .btn-reset-header {
+    display: none;
+  }
+
+  .game-form:has(#screen-play:checked) :is(.btn-pause-header, .btn-reset-header) {
+    display: inline-flex;
+  }
+
+  /* Texto alternante del botón de pausa */
+  .pause-label-paused {
+    display: none;
+  }
+
+  .game-form:has(#toggle-pausa:checked) .pause-label-run {
+    display: none;
+  }
+
+  .game-form:has(#toggle-pausa:checked) .pause-label-paused {
+    display: inline;
+  }
+
+  /* Pérdida visual de corazones según número de trampas pulsadas */
+  .game-form:has(.trap-input:checked) .heart-3 {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.8);
+  }
+
+  .game-form:has(.trap-input:checked ~ .trap-input:checked) .heart-2 {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.8);
+  }
+
+  .game-form:has(#trap-1:checked):has(#trap-2:checked):has(#trap-3:checked) .heart-1 {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.8);
+  }
+
+  /* Aviso breve si se toca alguna trampa */
+  .game-form:has(.trap-input:checked) .trap-warning-banner {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
    5. LAYOUT PRINCIPAL, CABECERA, MENÚ Y HUD
    -------------------------------------------------------------------------- */
 @layer layout {
@@ -1006,6 +1177,452 @@
     block-size: 86px;
     inline-size: 56px;
     opacity: 0.72;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. OBJETIVOS JUGABLES (12 REGALOS + 3 TRAMPAS) Y BANDEJA DE PROGRESO
+   -------------------------------------------------------------------------- */
+@layer gameplay {
+  .targets-layer {
+    position: absolute;
+    inset: 18px 14px 66px;
+    z-index: 8;
+  }
+
+  .target {
+    position: absolute;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-inline-size: 68px;
+    min-block-size: 68px;
+    padding: 0.35rem 0.55rem;
+    border-radius: 18px;
+    cursor: crosshair;
+    border: 2px solid rgb(255 255 255 / 0.32);
+    background: rgb(8 24 56 / 0.76);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.38);
+    backdrop-filter: blur(4px);
+    transition: opacity 0.25s ease, scale 0.25s ease, filter 0.2s ease;
+    will-change: transform;
+  }
+
+  .target:hover {
+    scale: 1.12;
+    border-color: var(--xmas-gold);
+    box-shadow: 0 0 24px rgb(251 191 36 / 0.65);
+    z-index: 15;
+  }
+
+  .target-icon {
+    font-size: 1.85rem;
+    line-height: 1;
+    filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.4));
+  }
+
+  .target-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--snow-white);
+    white-space: nowrap;
+  }
+
+  /* Regalos dorados de alto valor (+200 pts) */
+  .gift-gold {
+    border-color: var(--xmas-gold);
+    background: linear-gradient(135deg, rgb(251 191 36 / 0.3), rgb(8 24 56 / 0.86));
+    box-shadow: 0 0 22px rgb(251 191 36 / 0.45);
+  }
+
+  /* Trampas del Grinch */
+  .trap {
+    border-color: rgb(225 29 72 / 0.82);
+    background: linear-gradient(135deg, rgb(159 18 57 / 0.85), rgb(15 23 42 / 0.92));
+    box-shadow: 0 0 20px rgb(225 29 72 / 0.45);
+  }
+
+  .trap:hover {
+    border-color: #fb7185;
+    box-shadow: 0 0 28px rgb(225 29 72 / 0.85);
+  }
+
+  /* Etiqueta flotante con puntos al pasar el ratón o al atraparlo */
+  .target::after {
+    content: attr(data-points);
+    position: absolute;
+    inset-block-start: -22px;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--xmas-gold-light);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .trap::after {
+    color: #fda4af;
+  }
+
+  .target:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Posiciones iniciales repartidas por el escenario */
+  .gift-1  { inset-block-start: 6%;  inset-inline-start: 6%; }
+  .gift-2  { inset-block-start: 16%; inset-inline-start: 38%; }
+  .gift-3  { inset-block-start: 5%;  inset-inline-start: 70%; }
+  .gift-4  { inset-block-start: 42%; inset-inline-start: 8%; }
+  .gift-5  { inset-block-start: 36%; inset-inline-start: 78%; }
+  .gift-6  { inset-block-start: 22%; inset-inline-start: 18%; }
+  .gift-7  { inset-block-start: 72%; inset-inline-start: 14%; }
+  .gift-8  { inset-block-start: 28%; inset-inline-start: 54%; }
+  .gift-9  { inset-block-start: 10%; inset-inline-start: 52%; }
+  .gift-10 { inset-block-start: 68%; inset-inline-start: 44%; }
+  .gift-11 { inset-block-start: 48%; inset-inline-start: 62%; }
+  .gift-12 { inset-block-start: 64%; inset-inline-start: 76%; }
+
+  .trap-1  { inset-block-start: 32%; inset-inline-start: 30%; }
+  .trap-2  { inset-block-start: 66%; inset-inline-start: 28%; }
+  .trap-3  { inset-block-start: 20%; inset-inline-start: 66%; }
+
+  /* Estado "ATRAPADO": desaparece con estallido y se desactiva el clic */
+  .game-form:has(#gift-1:checked)  .gift-1,
+  .game-form:has(#gift-2:checked)  .gift-2,
+  .game-form:has(#gift-3:checked)  .gift-3,
+  .game-form:has(#gift-4:checked)  .gift-4,
+  .game-form:has(#gift-5:checked)  .gift-5,
+  .game-form:has(#gift-6:checked)  .gift-6,
+  .game-form:has(#gift-7:checked)  .gift-7,
+  .game-form:has(#gift-8:checked)  .gift-8,
+  .game-form:has(#gift-9:checked)  .gift-9,
+  .game-form:has(#gift-10:checked) .gift-10,
+  .game-form:has(#gift-11:checked) .gift-11,
+  .game-form:has(#gift-12:checked) .gift-12,
+  .game-form:has(#trap-1:checked)  .trap-1,
+  .game-form:has(#trap-2:checked)  .trap-2,
+  .game-form:has(#trap-3:checked)  .trap-3 {
+    opacity: 0;
+    scale: 1.75;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.28s ease, scale 0.28s ease, visibility 0s linear 0.28s;
+  }
+
+  /* Resaltado de foco con teclado si el usuario navega con Tab */
+  .game-form:has(#gift-1:focus-visible)  .gift-1,
+  .game-form:has(#gift-2:focus-visible)  .gift-2,
+  .game-form:has(#gift-3:focus-visible)  .gift-3,
+  .game-form:has(#gift-4:focus-visible)  .gift-4,
+  .game-form:has(#gift-5:focus-visible)  .gift-5,
+  .game-form:has(#gift-6:focus-visible)  .gift-6,
+  .game-form:has(#gift-7:focus-visible)  .gift-7,
+  .game-form:has(#gift-8:focus-visible)  .gift-8,
+  .game-form:has(#gift-9:focus-visible)  .gift-9,
+  .game-form:has(#gift-10:focus-visible) .gift-10,
+  .game-form:has(#gift-11:focus-visible) .gift-11,
+  .game-form:has(#gift-12:focus-visible) .gift-12,
+  .game-form:has(#trap-1:focus-visible)  .trap-1,
+  .game-form:has(#trap-2:focus-visible)  .trap-2,
+  .game-form:has(#trap-3:focus-visible)  .trap-3 {
+    outline: 4px solid var(--xmas-gold);
+    outline-offset: 4px;
+    z-index: 18;
+  }
+
+  /* Aviso superior cuando se toca una trampa */
+  .trap-warning-banner {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-start: 50%;
+    transform: translate(-50%, -140%);
+    z-index: 16;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: rgb(159 18 57 / 0.94);
+    border: 1px solid #fda4af;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    white-space: nowrap;
+  }
+
+  /* Bandeja inferior de 12 regalos recogidos */
+  .collection-tray {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1vw, 10px);
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    background: rgb(4 13 33 / 0.82);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(8px);
+    max-inline-size: calc(100% - 20px);
+  }
+
+  .tray-slot {
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    opacity: 0.25;
+    filter: grayscale(1);
+    background: rgb(255 255 255 / 0.06);
+    transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+  }
+
+  .game-form:has(#gift-1:checked)  .slot-1,
+  .game-form:has(#gift-2:checked)  .slot-2,
+  .game-form:has(#gift-3:checked)  .slot-3,
+  .game-form:has(#gift-4:checked)  .slot-4,
+  .game-form:has(#gift-5:checked)  .slot-5,
+  .game-form:has(#gift-6:checked)  .slot-6,
+  .game-form:has(#gift-7:checked)  .slot-7,
+  .game-form:has(#gift-8:checked)  .slot-8,
+  .game-form:has(#gift-9:checked)  .slot-9,
+  .game-form:has(#gift-10:checked) .slot-10,
+  .game-form:has(#gift-11:checked) .slot-11,
+  .game-form:has(#gift-12:checked) .slot-12 {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.12);
+    background: rgb(0 180 230 / 0.3);
+    box-shadow: 0 0 10px rgb(56 217 255 / 0.5);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. ANIMACIONES (Compositor-only: transform y opacity) + REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@layer motion {
+  /* Temporizador principal: solo corre cuando la partida está activa */
+  .game-form:has(#screen-play:checked) .timer-fill {
+    animation: countdown-drain var(--time-limit) linear forwards;
+  }
+
+  .game-form:has(#screen-play:checked) .overlay-timeout {
+    animation: show-timeout 0.35s ease var(--time-limit) forwards;
+  }
+
+  /* Trayectorias variadas de los 12 regalos y 3 trampas (GPU transform) */
+  .game-form:has(#screen-play:checked) .gift-1  { animation: path-arc-right  calc(7.5s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-2  { animation: path-figure-8   calc(8.2s * var(--speed-scale)) ease-in-out infinite; }
+  .game-form:has(#screen-play:checked) .gift-3  { animation: path-orbit-fast calc(5.6s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-4  { animation: path-glide-x    calc(6.8s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-5  { animation: path-bounce-y   calc(5.8s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-6  { animation: path-diagonal   calc(7.2s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-7  { animation: path-courtyard  calc(6.4s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-8  { animation: path-zigzag     calc(6.9s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-9  { animation: path-pendulum   calc(6.0s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-10 { animation: path-peek       calc(6.5s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-11 { animation: path-swoop-fast calc(5.2s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .gift-12 { animation: path-hop        calc(6.2s * var(--speed-scale)) ease-in-out infinite alternate; }
+
+  .game-form:has(#screen-play:checked) .trap-1  { animation: path-bug-a      calc(5.8s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .trap-2  { animation: path-bug-b      calc(6.6s * var(--speed-scale)) ease-in-out infinite alternate; }
+  .game-form:has(#screen-play:checked) .trap-3  { animation: path-bug-c      calc(5.4s * var(--speed-scale)) ease-in-out infinite alternate; }
+
+  /* Nieve y destellos ambientales (solo cuando el usuario no pide movimiento reducido) */
+  @media (prefers-reduced-motion: no-preference) {
+    .snow-back {
+      animation: snowfall 20s linear infinite;
+    }
+
+    .snow-front {
+      animation: snowfall 12s linear infinite;
+    }
+
+    .stars {
+      animation: twinkle 5s ease-in-out infinite alternate;
+    }
+
+    .santa-sleigh {
+      animation: sleigh-flight 22s linear infinite;
+    }
+
+    .fairy-garland span:nth-child(odd) {
+      animation: garland-glow 3.2s ease-in-out infinite alternate;
+    }
+
+    .fairy-garland span:nth-child(even) {
+      animation: garland-glow 3.2s ease-in-out 1.6s infinite alternate;
+    }
+
+    .confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(4px 4px at 15% 20%, var(--xmas-gold), transparent),
+        radial-gradient(4px 4px at 82% 18%, var(--medac-cyan-bright), transparent),
+        radial-gradient(4px 4px at 30% 75%, var(--xmas-crimson), transparent),
+        radial-gradient(4px 4px at 72% 72%, #34d399, transparent),
+        radial-gradient(3px 3px at 50% 15%, #fff, transparent);
+      animation: twinkle 1.6s ease-in-out infinite alternate;
+    }
+  }
+
+  /* Con prefers-reduced-motion: reduce, ralentizamos suavemente los objetivos para no marear */
+  @media (prefers-reduced-motion: reduce) {
+    .game-form:has(#screen-play:checked) .target {
+      animation-duration: 18s;
+    }
+  }
+
+  /* Pausa global de animaciones al pulsar Pausar */
+  .game-form:has(#toggle-pausa:checked) :is(.timer-fill, .overlay-timeout, .target, .snow-layer, .stars) {
+    animation-play-state: paused;
+  }
+
+  /* Keyframes */
+  @keyframes countdown-drain {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+  }
+
+  @keyframes show-timeout {
+    from {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    to {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
+
+  @keyframes snowfall {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(28px, 50%, 0); }
+  }
+
+  @keyframes twinkle {
+    from { opacity: 0.55; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes garland-glow {
+    from { opacity: 0.55; transform: scale(0.92); }
+    to   { opacity: 1;    transform: scale(1.08); }
+  }
+
+  @keyframes sleigh-flight {
+    0%   { transform: translate3d(0, 12px, 0) scaleX(-1); }
+    25%  { transform: translate3d(300px, -14px, 0) scaleX(-1); }
+    50%  { transform: translate3d(620px, 10px, 0) scaleX(-1); }
+    75%  { transform: translate3d(920px, -12px, 0) scaleX(-1); }
+    100% { transform: translate3d(1220px, 8px, 0) scaleX(-1); }
+  }
+
+  @keyframes path-arc-right {
+    0%   { transform: translate3d(0, 0, 0) rotate(-4deg); }
+    50%  { transform: translate3d(140px, -22px, 0) rotate(6deg); }
+    100% { transform: translate3d(260px, 34px, 0) rotate(-5deg); }
+  }
+
+  @keyframes path-figure-8 {
+    0%   { transform: translate3d(0, 0, 0); }
+    25%  { transform: translate3d(95px, -32px, 0); }
+    50%  { transform: translate3d(0, 26px, 0); }
+    75%  { transform: translate3d(-95px, -32px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes path-orbit-fast {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(-150px, 48px, 0) scale(1.08); }
+    100% { transform: translate3d(-240px, -12px, 0) scale(0.96); }
+  }
+
+  @keyframes path-glide-x {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(130px, -28px, 0); }
+    100% { transform: translate3d(230px, 14px, 0); }
+  }
+
+  @keyframes path-bounce-y {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(-65px, -85px, 0); }
+    100% { transform: translate3d(-120px, 28px, 0); }
+  }
+
+  @keyframes path-diagonal {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(195px, 130px, 0); }
+  }
+
+  @keyframes path-courtyard {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(150px, -24px, 0); }
+    100% { transform: translate3d(290px, 0, 0); }
+  }
+
+  @keyframes path-zigzag {
+    0%   { transform: translate3d(0, 0, 0); }
+    33%  { transform: translate3d(-110px, 45px, 0); }
+    66%  { transform: translate3d(70px, 90px, 0); }
+    100% { transform: translate3d(-80px, -30px, 0); }
+  }
+
+  @keyframes path-pendulum {
+    0%   { transform: translate3d(-90px, 0, 0) rotate(-10deg); }
+    50%  { transform: translate3d(0, 42px, 0) rotate(0deg); }
+    100% { transform: translate3d(90px, 0, 0) rotate(10deg); }
+  }
+
+  @keyframes path-peek {
+    0%   { transform: translate3d(0, 12px, 0); }
+    50%  { transform: translate3d(-85px, -78px, 0); }
+    100% { transform: translate3d(95px, -40px, 0); }
+  }
+
+  @keyframes path-swoop-fast {
+    0%   { transform: translate3d(0, 0, 0) rotate(-5deg); }
+    50%  { transform: translate3d(-175px, -95px, 0) rotate(6deg); }
+    100% { transform: translate3d(-270px, 24px, 0) rotate(-4deg); }
+  }
+
+  @keyframes path-hop {
+    0%   { transform: translate3d(0, 0, 0); }
+    40%  { transform: translate3d(-90px, -68px, 0); }
+    75%  { transform: translate3d(-175px, -16px, 0); }
+    100% { transform: translate3d(-230px, -72px, 0); }
+  }
+
+  @keyframes path-bug-a {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(160px, 55px, 0) rotate(8deg); }
+    100% { transform: translate3d(-60px, 110px, 0) rotate(-8deg); }
+  }
+
+  @keyframes path-bug-b {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(185px, -60px, 0); }
+    100% { transform: translate3d(290px, 8px, 0); }
+  }
+
+  @keyframes path-bug-c {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(-170px, 75px, 0) rotate(-7deg); }
+    100% { transform: translate3d(-70px, -45px, 0) rotate(7deg); }
   }
 }
 
