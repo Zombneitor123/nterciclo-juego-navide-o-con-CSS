@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Videojuego navideño interactivo creado 100% con HTML5 y CSS3 para el centro Davante MEDAC.">
   <title>Operación Navidad | Campus Davante MEDAC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -123,6 +124,13 @@
             y esquiva los <strong>3 bugs navideños del Grinch</strong>!
           </p>
 
+          <!-- Leyenda rápida de puntuación para visitantes de la Jornada de Interciclo -->
+          <ul class="score-legend" aria-label="Leyenda rápida de puntuación">
+            <li class="legend-item"><span>🎁</span> Regalo <strong>+100</strong></li>
+            <li class="legend-item"><span>💻</span> Especial <strong>+150</strong></li>
+            <li class="legend-item legend-gold"><span>⭐</span> Dorado <strong>+200</strong></li>
+            <li class="legend-item legend-danger"><span>👾</span> Bug Grinch <strong>-100 · -1 ❤</strong></li>
+          </ul>
 
           <!-- Selector de dificultad y personaje en rejilla -->
           <div class="menu-options-grid">
@@ -230,6 +238,7 @@
 
           <!-- ESCENOGRAFÍA PURA EN CSS: EDIFICIO DAVANTE MEDAC + ÁRBOL + NIEVE -->
           <div class="campus-scenery" aria-hidden="true">
+            <div class="santa-sleigh">🦌🛷</div>
             <div class="hills-back"></div>
 
             <!-- Edificio Principal del Campus Davante MEDAC -->
@@ -479,7 +488,7 @@
               <span class="diploma-tag">🏆 Diploma Navideño Davante | MEDAC</span>
               <h2>¡Navidad Salvada!</h2>
               <p>
-                ¡Increíble reflejos! Has recuperado los <strong>12 regalos</strong> del Campus
+                ¡Increíbles reflejos! Has recuperado los <strong>12 regalos</strong> del Campus
                 Davante MEDAC antes de que acabara el tiempo. ¡Felices Fiestas!
               </p>
               <div class="result-summary">

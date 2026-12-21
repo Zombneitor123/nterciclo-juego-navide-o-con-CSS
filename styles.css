@@ -1699,8 +1699,10 @@
     }
   }
 
-  /* Pausa global de animaciones al pulsar Pausar */
-  .game-form:has(#toggle-pausa:checked) :is(.timer-fill, .overlay-timeout, .target, .snow-layer, .stars) {
+  /* Pausa global de animaciones al pausar, ganar o perder por trampas */
+  .game-form:has(#toggle-pausa:checked) :is(.timer-fill, .overlay-timeout, .target, .snow-layer, .stars, .santa-sleigh, .fairy-garland span),
+  .game-form:has(#gift-1:checked):has(#gift-2:checked):has(#gift-3:checked):has(#gift-4:checked):has(#gift-5:checked):has(#gift-6:checked):has(#gift-7:checked):has(#gift-8:checked):has(#gift-9:checked):has(#gift-10:checked):has(#gift-11:checked):has(#gift-12:checked) :is(.timer-fill, .target),
+  .game-form:has(#trap-1:checked):has(#trap-2:checked):has(#trap-3:checked) :is(.timer-fill, .target) {
     animation-play-state: paused;
   }
 
