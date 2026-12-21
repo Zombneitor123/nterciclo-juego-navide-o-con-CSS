@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Videojuego navideño interactivo creado 100% con HTML5 y CSS3 para el centro Davante MEDAC.">
+  <title>Operación Navidad | Campus Davante MEDAC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#juego" class="skip-link visually-hidden">Saltar al videojuego</a>
+
+  <!--
+    FORMULARIO MAESTRO DEL VIDEOJUEGO (100% HTML + CSS, SIN JAVASCRIPT)
+    Envuelve todo el juego para que el botón <button type="reset"> reinicie
+    automáticamente todas las casillas, vidas, puntos, dificultad y temporizador.
+  -->
+  <form class="game-form" id="juego">
+
+    <!-- ===================================================================
+         1. CONTROLES DE ESTADO (RADIO Y CHECKBOX)
+         Se colocan al inicio del formulario para que los contadores CSS
+         (counter-increment) se calculen antes de renderizar el HUD y las pantallas.
+         =================================================================== -->
+    <div class="state-bank" aria-hidden="false">
+      <!-- Estado de pantalla: menú inicial vs partida activa -->
+      <input type="radio" name="pantalla" id="screen-menu" class="state-input" checked>
+      <input type="radio" name="pantalla" id="screen-play" class="state-input">
+
+      <!-- Dificultad (ajusta velocidad y tiempo límite mediante variables CSS) -->
+      <input type="radio" name="dificultad" id="diff-facil" class="state-input">
+      <input type="radio" name="dificultad" id="diff-normal" class="state-input" checked>
+      <input type="radio" name="dificultad" id="diff-experto" class="state-input">
+
+      <!-- Avatar / Ayudante navideño -->
+      <input type="radio" name="avatar" id="avatar-santa" class="state-input" checked>
+      <input type="radio" name="avatar" id="avatar-reno" class="state-input">
+      <input type="radio" name="avatar" id="avatar-elfo" class="state-input">
+
+      <!-- Control de pausa accesible (WCAG 2.2.2) -->
+      <input type="checkbox" id="toggle-pausa" class="state-input">
+
+      <!-- 12 Regalos coleccionables (cada uno incrementa regalos +1 y puntos) -->
+      <input type="checkbox" id="gift-1" class="state-input gift-input pts-100">
+      <input type="checkbox" id="gift-2" class="state-input gift-input pts-150">
+      <input type="checkbox" id="gift-3" class="state-input gift-input pts-200">
+      <input type="checkbox" id="gift-4" class="state-input gift-input pts-100">
+      <input type="checkbox" id="gift-5" class="state-input gift-input pts-100">
+      <input type="checkbox" id="gift-6" class="state-input gift-input pts-150">
+      <input type="checkbox" id="gift-7" class="state-input gift-input pts-100">
+      <input type="checkbox" id="gift-8" class="state-input gift-input pts-150">
+      <input type="checkbox" id="gift-9" class="state-input gift-input pts-150">
+      <input type="checkbox" id="gift-10" class="state-input gift-input pts-100">
+      <input type="checkbox" id="gift-11" class="state-input gift-input pts-200">
+      <input type="checkbox" id="gift-12" class="state-input gift-input pts-100">
+
+      <!-- 3 Trampas del Grinch (cada una resta 1 vida y 100 puntos) -->
+      <input type="checkbox" id="trap-1" class="state-input trap-input">
+      <input type="checkbox" id="trap-2" class="state-input trap-input">
+      <input type="checkbox" id="trap-3" class="state-input trap-input">
+    </div>
+
+    <!-- ===================================================================
+         2. CABECERA INSTITUCIONAL DAVANTE | MEDAC + BARRA SUPERIOR
+         =================================================================== -->
+    <header class="site-header">
+      <div class="brand-lockup">
+        <span class="brand-badge" aria-hidden="true">DM</span>
+        <div class="brand-text">
+          <span class="brand-name">DAVANTE <span class="brand-sep">|</span> MEDAC</span>
+          <span class="brand-sub">Edición Especial Navidad · Lenguaje de Marcas</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" popovertarget="reglas-popover">
+          <span aria-hidden="true">❓</span> Cómo jugar
+        </button>
+        <label for="toggle-pausa" class="btn-ghost btn-pause-header" tabindex="0">
+          <span class="pause-label-run"><span aria-hidden="true">⏸</span> Pausar</span>
+          <span class="pause-label-paused"><span aria-hidden="true">▶</span> Reanudar</span>
+        </label>
+        <button type="reset" class="btn-ghost btn-reset-header">
+          <span aria-hidden="true">↺</span> Menú
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         3. CONTENEDOR PRINCIPAL DEL VIDEOJUEGO
+         =================================================================== -->
+    <main class="game-shell">
+
+      <!-- CAPA DECORATIVA DE CIELO, ESTRELLAS, AURORA Y NIEVE -->
+      <div class="sky-backdrop" aria-hidden="true">
+        <div class="aurora"></div>
+        <div class="stars"></div>
+        <div class="moon"></div>
+        <div class="snow-layer snow-back"></div>
+        <div class="snow-layer snow-front"></div>
+      </div>
+
+      <!-- ===============================================================
+           PANTALLA A: MENÚ DE INICIO
+           =============================================================== -->
+      <section class="screen-menu" aria-labelledby="titulo-juego">
+        <div class="menu-card">
+          <div class="festive-ribbon">
+            <span aria-hidden="true">🎄</span> Especial Navidad Campus Davante MEDAC <span aria-hidden="true">❄️</span>
+          </div>
+
+          <h1 id="titulo-juego" class="game-title">
+            Operación Navidad
+            <span class="title-accent">Rescate en el Campus</span>
+          </h1>
+
+          <p class="menu-intro">
+            El trineo de Papá Noel sufrió un fallo al sobrevolar <strong>Davante MEDAC</strong> y soltó
+            <strong>12 regalos mágicos</strong> por todo el campus. ¡Atrápalos antes de que acabe el tiempo
+            y esquiva los <strong>3 bugs navideños del Grinch</strong>!
+          </p>
+
+
+          <!-- Selector de dificultad y personaje en rejilla -->
+          <div class="menu-options-grid">
+            <fieldset class="option-group">
+              <legend>1. Elige dificultad</legend>
+              <div class="option-pills">
+                <label for="diff-facil" class="pill pill-diff-facil">
+                  <span class="pill-title">Relajado</span>
+                  <span class="pill-meta">55 s · Suave</span>
+                </label>
+                <label for="diff-normal" class="pill pill-diff-normal">
+                  <span class="pill-title">Campus</span>
+                  <span class="pill-meta">40 s · Estándar</span>
+                </label>
+                <label for="diff-experto" class="pill pill-diff-experto">
+                  <span class="pill-title">Leyenda DAM</span>
+                  <span class="pill-meta">28 s · Turbo</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="option-group">
+              <legend>2. Elige tu ayudante</legend>
+              <div class="option-pills">
+                <label for="avatar-santa" class="pill pill-avatar-santa">
+                  <span class="pill-emoji" aria-hidden="true">🎅</span>
+                  <span class="pill-title">Santa Dev</span>
+                </label>
+                <label for="avatar-reno" class="pill pill-avatar-reno">
+                  <span class="pill-emoji" aria-hidden="true">🦌</span>
+                  <span class="pill-title">Reno CSS</span>
+                </label>
+                <label for="avatar-elfo" class="pill pill-avatar-elfo">
+                  <span class="pill-emoji" aria-hidden="true">🧝</span>
+                  <span class="pill-title">Elfo MEDAC</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="menu-cta-row">
+            <label for="screen-play" class="btn-primary">
+              <span aria-hidden="true">🚀</span> ¡Empezar Misión!
+            </label>
+            <button type="button" class="btn-secondary" popovertarget="reglas-popover">
+              <span aria-hidden="true">📜</span> Ver objetivos y puntos
+            </button>
+          </div>
+
+          <ul class="tech-badges" aria-label="Características técnicas">
+            <li>100% HTML5 + CSS3</li>
+            <li>0 líneas de JavaScript</li>
+            <li>Contadores y estado con <code>:has()</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           PANTALLA B: ESCENARIO JUGABLE + HUD EN VIVO
+           =============================================================== -->
+      <section class="screen-play" aria-label="Tablero de juego">
+
+        <!-- HUD SUPERIOR (Marcadores calculados en vivo con CSS Counters) -->
+        <div class="hud">
+          <div class="hud-player">
+            <span class="hud-avatar" aria-hidden="true"></span>
+            <div class="hud-player-meta">
+              <span class="hud-label">Ayudante</span>
+              <span class="hud-avatar-name"></span>
+            </div>
+          </div>
+
+          <div class="hud-stat hud-score">
+            <span class="hud-label">Puntos</span>
+            <span class="hud-value score-counter" aria-label="Puntuación actual"></span>
+          </div>
+
+          <div class="hud-stat hud-gifts">
+            <span class="hud-label">Regalos</span>
+            <span class="hud-value gifts-counter" aria-label="Regalos recogidos"></span>
+          </div>
+
+          <div class="hud-stat hud-lives">
+            <span class="hud-label">Vidas</span>
+            <div class="hearts" aria-label="Vidas restantes">
+              <span class="heart heart-1" aria-hidden="true">❤</span>
+              <span class="heart heart-2" aria-hidden="true">❤</span>
+              <span class="heart heart-3" aria-hidden="true">❤</span>
+            </div>
+          </div>
+
+          <div class="hud-timer">
+            <div class="hud-timer-header">
+              <span class="hud-label">Tiempo restante</span>
+              <span class="diff-badge"></span>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÁREA INTERACTIVA DEL CAMPUS DAVANTE MEDAC -->
+        <div class="arena">
+
+          <!-- ESCENOGRAFÍA PURA EN CSS: EDIFICIO DAVANTE MEDAC + ÁRBOL + NIEVE -->
+          <div class="campus-scenery" aria-hidden="true">
+            <div class="hills-back"></div>
+
+            <!-- Edificio Principal del Campus Davante MEDAC -->
+            <div class="campus-building">
+              <div class="building-roof-snow"></div>
+              <div class="campus-sign">
+                <span class="santa-hat-mini"></span>
+                <span>DAVANTE · MEDAC</span>
+              </div>
+              <div class="building-windows">
+                <span class="win win-lit"></span>
+                <span class="win"></span>
+                <span class="win win-lit"></span>
+                <span class="win win-lit"></span>
+                <span class="win"></span>
+                <span class="win win-lit"></span>
+                <span class="win"></span>
+                <span class="win win-lit"></span>
+                <span class="win win-lit"></span>
+                <span class="win"></span>
+                <span class="win win-lit"></span>
+                <span class="win"></span>
+              </div>
+              <div class="campus-entrance">
+                <div class="entrance-wreath"></div>
+                <div class="entrance-door"></div>
+              </div>
+            </div>
+
+            <!-- Árbol de Navidad interactivo: se ilumina más con cada regalo recogido -->
+            <div class="xmas-tree">
+              <div class="tree-star">★</div>
+              <div class="tree-tier tier-1"></div>
+              <div class="tree-tier tier-2"></div>
+              <div class="tree-tier tier-3"></div>
+              <div class="tree-trunk"></div>
+              <div class="tree-lights">
+                <span class="ornament orn-1"></span>
+                <span class="ornament orn-2"></span>
+                <span class="ornament orn-3"></span>
+                <span class="ornament orn-4"></span>
+                <span class="ornament orn-5"></span>
+                <span class="ornament orn-6"></span>
+              </div>
+            </div>
+
+            <!-- Pinos laterales -->
+            <div class="pine pine-left"></div>
+            <div class="pine pine-right"></div>
+
+            <!-- Suelo nevado -->
+            <div class="snow-ground"></div>
+
+            <!-- Guirnalda de luces superior -->
+            <div class="fairy-garland">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span>
+            </div>
+          </div>
+
+          <!-- ALERTA VISUAL BREVE AL TOCAR UNA TRAMPA -->
+          <div class="trap-warning-banner" aria-hidden="true">
+            ⚠️ ¡Cuidado! Has tocado un bug del Grinch (-100 pts · -1 vida)
+          </div>
+
+          <!-- =============================================================
+               OBJETIVOS JUGABLES: 12 REGALOS + 3 TRAMPAS DEL GRINCH
+               Cada <label> activa su checkbox correspondiente sin JS.
+               ============================================================= -->
+          <div class="targets-layer">
+            <!-- Regalo 1 -->
+            <label for="gift-1" class="target gift gift-1" data-points="+100">
+              <span class="target-icon" aria-hidden="true">🎁</span>
+              <span class="target-tag">Regalo DAM</span>
+            </label>
+
+            <!-- Regalo 2 -->
+            <label for="gift-2" class="target gift gift-2" data-points="+150">
+              <span class="target-icon" aria-hidden="true">💻</span>
+              <span class="target-tag">Portátil</span>
+            </label>
+
+            <!-- Regalo 3 (Alto valor) -->
+            <label for="gift-3" class="target gift gift-gold gift-3" data-points="+200">
+              <span class="target-icon" aria-hidden="true">⭐</span>
+              <span class="target-tag">Estrella MEDAC</span>
+            </label>
+
+            <!-- Regalo 4 -->
+            <label for="gift-4" class="target gift gift-4" data-points="+100">
+              <span class="target-icon" aria-hidden="true">☕</span>
+              <span class="target-tag">Café Recreo</span>
+            </label>
+
+            <!-- Regalo 5 -->
+            <label for="gift-5" class="target gift gift-5" data-points="+100">
+              <span class="target-icon" aria-hidden="true">🎄</span>
+              <span class="target-tag">Bola Campus</span>
+            </label>
+
+            <!-- Regalo 6 -->
+            <label for="gift-6" class="target gift gift-6" data-points="+150">
+              <span class="target-icon" aria-hidden="true">🎅</span>
+              <span class="target-tag">Gorro Santa</span>
+            </label>
+
+            <!-- Regalo 7 -->
+            <label for="gift-7" class="target gift gift-7" data-points="+100">
+              <span class="target-icon" aria-hidden="true">🍪</span>
+              <span class="target-tag">Galleta</span>
+            </label>
+
+            <!-- Regalo 8 -->
+            <label for="gift-8" class="target gift gift-8" data-points="+150">
+              <span class="target-icon" aria-hidden="true">⌨️</span>
+              <span class="target-tag">Teclado RGB</span>
+            </label>
+
+            <!-- Regalo 9 -->
+            <label for="gift-9" class="target gift gift-9" data-points="+150">
+              <span class="target-icon" aria-hidden="true">🔔</span>
+              <span class="target-tag">Campana</span>
+            </label>
+
+            <!-- Regalo 10 -->
+            <label for="gift-10" class="target gift gift-10" data-points="+100">
+              <span class="target-icon" aria-hidden="true">🧦</span>
+              <span class="target-tag">Calcetín CSS</span>
+            </label>
+
+            <!-- Regalo 11 (Alto valor) -->
+            <label for="gift-11" class="target gift gift-gold gift-11" data-points="+200">
+              <span class="target-icon" aria-hidden="true">🏆</span>
+              <span class="target-tag">Diploma 10</span>
+            </label>
+
+            <!-- Regalo 12 -->
+            <label for="gift-12" class="target gift gift-12" data-points="+100">
+              <span class="target-icon" aria-hidden="true">🍬</span>
+              <span class="target-tag">Bastón</span>
+            </label>
+
+            <!-- 3 TRAMPAS DEL GRINCH -->
+            <label for="trap-1" class="target trap trap-1" data-points="-100">
+              <span class="target-icon" aria-hidden="true">👾</span>
+              <span class="target-tag">Bug 404</span>
+            </label>
+
+            <label for="trap-2" class="target trap trap-2" data-points="-100">
+              <span class="target-icon" aria-hidden="true">🪨</span>
+              <span class="target-tag">Carbón</span>
+            </label>
+
+            <label for="trap-3" class="target trap trap-3" data-points="-100">
+              <span class="target-icon" aria-hidden="true">💀</span>
+              <span class="target-tag">Error CSS</span>
+            </label>
+          </div>
+
+          <!-- BARRA DE PROGRESO VISUAL (12 REGALOS EN EL PIE DEL TABLERO) -->
+          <div class="collection-tray" aria-label="Progreso de regalos recogidos">
+            <span class="tray-slot slot-1" aria-hidden="true">🎁</span>
+            <span class="tray-slot slot-2" aria-hidden="true">💻</span>
+            <span class="tray-slot slot-3" aria-hidden="true">⭐</span>
+            <span class="tray-slot slot-4" aria-hidden="true">☕</span>
+            <span class="tray-slot slot-5" aria-hidden="true">🎄</span>
+            <span class="tray-slot slot-6" aria-hidden="true">🎅</span>
+            <span class="tray-slot slot-7" aria-hidden="true">🍪</span>
+            <span class="tray-slot slot-8" aria-hidden="true">⌨️</span>
+            <span class="tray-slot slot-9" aria-hidden="true">🔔</span>
+            <span class="tray-slot slot-10" aria-hidden="true">🧦</span>
+            <span class="tray-slot slot-11" aria-hidden="true">🏆</span>
+            <span class="tray-slot slot-12" aria-hidden="true">🍬</span>
+          </div>
+
+          <!-- =============================================================
+               OVERLAY 1: PAUSA
+               ============================================================= -->
+          <div class="overlay overlay-pause" role="region" aria-label="Juego en pausa">
+            <div class="overlay-card">
+              <span class="overlay-emoji" aria-hidden="true">⏸️</span>
+              <h2>Misión en Pausa</h2>
+              <p>Las animaciones y el cronómetro están detenidos.</p>
+              <div class="overlay-actions">
+                <label for="toggle-pausa" class="btn-primary">▶ Reanudar</label>
+                <button type="reset" class="btn-secondary">↺ Volver al menú</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- =============================================================
+               OVERLAY 2: DERROTA POR TIEMPO AGOTADO (Activado por CSS animation)
+               ============================================================= -->
+          <div class="overlay overlay-timeout" role="region" aria-label="Tiempo agotado">
+            <div class="overlay-card overlay-danger">
+              <span class="overlay-emoji" aria-hidden="true">⏰</span>
+              <h2>¡Tiempo Agotado!</h2>
+              <p>El trineo tuvo que despegar antes de recuperar todos los regalos del campus.</p>
+              <div class="result-summary">
+                <div>
+                  <span class="result-label">Puntuación</span>
+                  <strong class="result-value score-counter"></strong>
+                </div>
+                <div>
+                  <span class="result-label">Regalos</span>
+                  <strong class="result-value gifts-counter"></strong>
+                </div>
+              </div>
+              <div class="overlay-actions">
+                <button type="reset" class="btn-primary">🔄 Intentar de nuevo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- =============================================================
+               OVERLAY 3: DERROTA POR 3 TRAMPAS DEL GRINCH (:has())
+               ============================================================= -->
+          <div class="overlay overlay-grinch" role="region" aria-label="Derrota por trampas">
+            <div class="overlay-card overlay-danger">
+              <span class="overlay-emoji" aria-hidden="true">👾</span>
+              <h2>¡El Grinch hackeó la Navidad!</h2>
+              <p>Te quedaste sin vidas al tocar los 3 bugs navideños en Davante MEDAC.</p>
+              <div class="result-summary">
+                <div>
+                  <span class="result-label">Puntuación</span>
+                  <strong class="result-value score-counter"></strong>
+                </div>
+                <div>
+                  <span class="result-label">Regalos</span>
+                  <strong class="result-value gifts-counter"></strong>
+                </div>
+              </div>
+              <div class="overlay-actions">
+                <button type="reset" class="btn-primary">🔄 Volver a intentarlo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- =============================================================
+               OVERLAY 4: ¡VICTORIA NAVIDEÑA! (Activado con :has() al recoger los 12)
+               ============================================================= -->
+          <div class="overlay overlay-victory" role="region" aria-label="Victoria navideña">
+            <div class="overlay-card overlay-gold">
+              <div class="confetti" aria-hidden="true"></div>
+              <span class="overlay-emoji victory-avatar" aria-hidden="true"></span>
+              <span class="diploma-tag">🏆 Diploma Navideño Davante | MEDAC</span>
+              <h2>¡Navidad Salvada!</h2>
+              <p>
+                ¡Increíble reflejos! Has recuperado los <strong>12 regalos</strong> del Campus
+                Davante MEDAC antes de que acabara el tiempo. ¡Felices Fiestas!
+              </p>
+              <div class="result-summary">
+                <div>
+                  <span class="result-label">Puntuación final</span>
+                  <strong class="result-value score-counter"></strong>
+                </div>
+                <div>
+                  <span class="result-label">Regalos</span>
+                  <strong class="result-value">12 / 12</strong>
+                </div>
+              </div>
+              <div class="overlay-actions">
+                <button type="reset" class="btn-primary">🎄 Jugar otra partida</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="site-footer">
+      <p>
+        <strong>Davante | MEDAC</strong> · Proyecto Interciclo de Lenguaje de Marcas (1º DAM) ·
+        Desarrollado exclusivamente con <strong>HTML5 y CSS3</strong>.
+      </p>
+    </footer>
+  </form>
+
+  <!-- =====================================================================
+       POPOVER NATIVO DE HTML5 (Sin JavaScript) PARA LAS REGLAS DEL JUEGO
+       ===================================================================== -->
+  <div id="reglas-popover" popover="auto" class="rules-popover">
+    <div class="popover-header">
+      <h2>🎄 Cómo jugar</h2>
+      <button type="button" class="btn-close-popover" popovertarget="reglas-popover" popovertargetaction="hide" aria-label="Cerrar instrucciones">
+        ✕
+      </button>
+    </div>
+
+    <div class="popover-body">
+      <ol class="rules-list">
+        <li>Elige tu <strong>dificultad</strong> y tu <strong>ayudante navideño</strong> y pulsa <em>¡Empezar Misión!</em></li>
+        <li>Haz clic sobre los <strong>12 regalos</strong> que se mueven por el Campus Davante MEDAC antes de que se agote la barra de tiempo.</li>
+        <li>Cada regalo suma entre <strong>+100 y +200 puntos</strong> (las estrellas y el diploma dorado valen doble).</li>
+        <li>¡Evita los <strong>3 bugs del Grinch</strong> (👾 Bug 404, 🪨 Carbón y 💀 Error CSS)! Cada uno resta <strong>-100 puntos</strong> y <strong>1 vida</strong>. Si pierdes las 3 vidas, pierdes la partida.</li>
+      </ol>
+
+      <h3>💡 Trucos de HTML + CSS utilizados</h3>
+      <ul class="tech-list">
+        <li><strong>Sin JavaScript:</strong> toda la lógica usa <code>&lt;input type="radio"&gt;</code>, <code>&lt;input type="checkbox"&gt;</code> y <code>&lt;label&gt;</code>.</li>
+        <li><strong>Puntuación en tiempo real:</strong> <code>counter-reset</code> y <code>counter-increment</code> en CSS.</li>
+        <li><strong>Victoria y derrota:</strong> selector moderno <code>:has()</code> y animaciones temporizadas con <code>@keyframes</code>.</li>
+        <li><strong>Reinicio instantáneo:</strong> botón nativo <code>&lt;button type="reset"&gt;</code> dentro del formulario.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
