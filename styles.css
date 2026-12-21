@@ -1408,6 +1408,220 @@
 }
 
 /* --------------------------------------------------------------------------
+   8. OVERLAYS (PAUSA, DERROTA, VICTORIA) Y POPOVER NATIVO DE REGLAS
+   -------------------------------------------------------------------------- */
+@layer overlays {
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: rgb(4 13 33 / 0.82);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .overlay-card {
+    position: relative;
+    inline-size: min(460px, 100%);
+    padding: clamp(1.3rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    border: 1px solid var(--border-bright);
+    text-align: center;
+    display: grid;
+    gap: 0.9rem;
+    box-shadow: var(--shadow-elevated);
+    overflow: hidden;
+  }
+
+  .overlay-danger {
+    border-color: rgb(225 29 72 / 0.75);
+  }
+
+  .overlay-gold {
+    border-color: var(--xmas-gold);
+    box-shadow: 0 0 50px rgb(251 191 36 / 0.35), var(--shadow-elevated);
+  }
+
+  .overlay-emoji {
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .overlay-card h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.5vw, 2.15rem);
+  }
+
+  .overlay-card p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+  }
+
+  .diploma-tag {
+    justify-self: center;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background: rgb(251 191 36 / 0.2);
+    border: 1px solid var(--xmas-gold);
+    color: var(--xmas-gold-light);
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .result-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .result-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .result-value {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--xmas-gold-light);
+  }
+
+  .overlay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block-start: 0.25rem;
+  }
+
+  /* Activación de PAUSA */
+  .game-form:has(#toggle-pausa:checked) .overlay-pause {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 35;
+  }
+
+  /* Timeout siempre queda por encima de la pausa si se agota el tiempo */
+  .overlay-timeout {
+    z-index: 38;
+  }
+
+  /* Activación de DERROTA POR 3 TRAMPAS DEL GRINCH */
+  .game-form:has(#trap-1:checked):has(#trap-2:checked):has(#trap-3:checked) .overlay-grinch {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 40;
+  }
+
+  /* Activación de VICTORIA (los 12 regalos marcados) — tiene la máxima prioridad */
+  .game-form:has(#gift-1:checked):has(#gift-2:checked):has(#gift-3:checked):has(#gift-4:checked):has(#gift-5:checked):has(#gift-6:checked):has(#gift-7:checked):has(#gift-8:checked):has(#gift-9:checked):has(#gift-10:checked):has(#gift-11:checked):has(#gift-12:checked) .overlay-victory {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 50;
+  }
+
+  /* Cuando ganas o pierdes por trampas, ocultamos el overlay de timeout */
+  .game-form:has(#gift-1:checked):has(#gift-2:checked):has(#gift-3:checked):has(#gift-4:checked):has(#gift-5:checked):has(#gift-6:checked):has(#gift-7:checked):has(#gift-8:checked):has(#gift-9:checked):has(#gift-10:checked):has(#gift-11:checked):has(#gift-12:checked) .overlay-timeout,
+  .game-form:has(#trap-1:checked):has(#trap-2:checked):has(#trap-3:checked) .overlay-timeout {
+    display: none;
+  }
+
+  /* Popover nativo de instrucciones (HTML5 Popover API) */
+  .rules-popover {
+    inline-size: min(540px, calc(100% - 2rem));
+    padding: 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-bright);
+    background: var(--surface-card);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-elevated);
+    margin: auto;
+  }
+
+  .rules-popover::backdrop {
+    background: rgb(2 8 23 / 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  .popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .popover-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+
+  .btn-close-popover {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: rgb(255 255 255 / 0.08);
+    cursor: pointer;
+    font-weight: 800;
+  }
+
+  .btn-close-popover:hover {
+    background: rgb(225 29 72 / 0.35);
+  }
+
+  .popover-body {
+    padding: 1.15rem 1.35rem 1.4rem;
+    display: grid;
+    gap: 0.9rem;
+    font-size: 0.94rem;
+    color: var(--text-muted);
+  }
+
+  .popover-body h3 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--medac-cyan-bright);
+    margin-block-start: 0.25rem;
+  }
+
+  .rules-list,
+  .tech-list {
+    padding-inline-start: 1.25rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .popover-body strong {
+    color: var(--snow-white);
+  }
+
+  .popover-body code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 6px;
+    background: rgb(0 180 230 / 0.18);
+    color: var(--medac-cyan-bright);
+    font-size: 0.86em;
+  }
+}
+
+/* --------------------------------------------------------------------------
    9. ANIMACIONES (Compositor-only: transform y opacity) + REDUCED MOTION
    -------------------------------------------------------------------------- */
 @layer motion {
